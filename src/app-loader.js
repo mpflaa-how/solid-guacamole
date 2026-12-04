@@ -1,51 +1,36 @@
-const APP_INDEX = [
-  "/src/apps/journal/manifest.json",
-  "/src/apps/finance-os/manifest.json",
-  "/src/apps/forum/manifest.json",
-  // add more apps here later
-];
+import { requireMember } from './api.js';
 
-const grid = document.getElementById("appGrid");
+const grid = document.querySelector('#appGrid');
+const apps = ['journal', 'finance-os', 'forum'];
 
-async function loadApps() {
-  grid.innerHTML = "";
+if (await requireMember()) {
+  const results = await Promise.allSettled(apps.map(async slug => {
+    const path = '/src/apps/' + slug + '/';
+    const response = await fetch(path + 'manifest.json');
+    if (!response.ok) throw new Error('Workspace tool metadata unavailable.');
+    return { ...await response.json(), path };
+  }));
 
-  for (const path of APP_INDEX) {
-    try {
-      const res = await fetch(path);
-      const app = await res.json();
-
-      const card = document.createElement("div");
-      card.className = "card";
-
-      card.innerHTML = `
-        <div class="card-meta">
-          <span class="card-label">${app.category || "App"}</span>
-        </div>
-
-        <h3>${app.name}</h3>
-
-        <p class="profile-muted">
-          ${app.description}
-        </p>
-
-        <div class="card-actions">
-          <button class="btn-ghost">
-            Open
-          </button>
-        </div>
-      `;
-
-      card.querySelector("button").onclick = () => {
-        location.href = app.entry;
-      };
-
-      grid.appendChild(card);
-
-    } catch (err) {
-      console.warn("App failed to load:", path);
-    }
+  grid.replaceChildren();
+  for (const result of results) {
+    if (result.status !== 'fulfilled') continue;
+    const app = result.value;
+    const card = document.createElement('article');
+    card.className = 'card';
+    const title = document.createElement('h3');
+    title.textContent = app.name;
+    const description = document.createElement('p');
+    description.textContent = app.description;
+    const link = document.createElement('a');
+    link.className = 'btn-ghost';
+    link.href = app.path + 'index.html';
+    link.textContent = 'Open ' + app.name;
+    card.append(title, description, link);
+    grid.append(card);
+  }
+  if (results.some(result => result.status === 'rejected')) {
+    const status = document.createElement('p');
+    status.textContent = 'Some workspace tools could not be loaded. Refresh to try again.';
+    grid.append(status);
   }
 }
-
-loadApps();

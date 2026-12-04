@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Request membership in GFII, a private community for people building projects and developing their skills.">
+  <link rel="canonical" href="https://gfinspiredindividuals.com/apply">
   <title>Apply — GFII</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -24,7 +26,7 @@
 
     <section class="apply-content">
       <div class="apply-details">
-        <h3>What to Expect</h3>
+        <h2>What to Expect</h2>
         <ul class="apply-steps">
           <li>
             <span class="step-number">01</span>
@@ -52,28 +54,29 @@
 
       <div class="apply-form-wrapper">
         <!-- Message div will show submission status -->
-        <div id="apply-msg" class="message" hidden></div>
+        <div id="apply-msg" role="status" class="message" hidden></div>
 
-        <form class='apply-form' method='POST' name='gfii-application'>
-          <input type="hidden" name="form-name" value="gfii-application">
+        <form class="apply-form" method="post" name="gfii-application">
 
           <div class="form-group">
             <label for="name">Full Name</label>
-            <input id="name" name="name" type="text" placeholder="Your full name" required>
+            <input id="name" name="name" autocomplete="name" maxlength="120" type="text" placeholder="Your full name" required>
           </div>
 
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input id="email" name="email" type="email" placeholder="you@example.com" required>
+            <input id="email" name="email" autocomplete="email" maxlength="254" type="email" placeholder="you@example.com" required>
           </div>
 
           <div class="form-group">
             <label for="intent">Why GFII?</label>
-            <textarea id="intent" name="intent" placeholder="What draws you to GFII? Share your background, goals, and what you hope to contribute." rows="5" required></textarea>
+            <textarea id="intent" name="intent" placeholder="What draws you to GFII? Share your background, goals, and what you hope to contribute." rows="5" maxlength="2000" required></textarea>
           </div>
 
-          <button type="submit" class="btn-submit">Submit Application</button>
+          <p>GFII uses your contact details and responses to review your application. Please leave out financial, medical, or other sensitive information.</p>
+          <button type="submit" class="btn-submit" disabled>Submit Application</button>
         </form>
+        <noscript>Enable JavaScript to submit an application.</noscript>
       </div>
     </section>
   </main>
@@ -83,54 +86,7 @@
   </footer>
 
   <!-- Supabase JS for form submission -->
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
-    // Replace with your Supabase project info
-    const supabaseUrl = 'https://adkljqadhghboezfazxz.supabase.co';
-    const supabaseKey = 'sb_publishable_cEo9AM4ZL0T21rG-Fn1RlA_u2nW5vj6';
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const applyForm = document.querySelector('.apply-form');
-    const msgDiv = document.getElementById('apply-msg');
-
-    function showMessage(text, type='info') {
-      msgDiv.textContent = text;
-      msgDiv.className = 'message ' + type;
-      msgDiv.hidden = false;
-    }
-
-    applyForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = applyForm.querySelector('button');
-      btn.disabled = true;
-      btn.textContent = 'Submitting…';
-      msgDiv.hidden = true;
-
-      const formData = new FormData(applyForm);
-      const data = {
-        name: formData.get('name'),
-        email: formData.get('email'),
-        working_on: formData.get('intent'),
-        why_join: formData.get('intent'),
-        who_they_want: '', // optional field
-        status: 'pending'
-      };
-
-      try {
-        const { error } = await supabase.from('applications').insert([data]);
-        if (error) throw error;
-
-        showMessage('Application submitted! You will be notified when approved.', 'success');
-        applyForm.reset();
-      } catch (err) {
-        showMessage(err.message || 'Failed to submit application.', 'error');
-      }
-
-      btn.disabled = false;
-      btn.textContent = 'Submit Application';
-    });
-  </script>
+  <script type="module" src="/src/apply.js"></script>
 
 </body>
 </html>

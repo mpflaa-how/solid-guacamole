@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GFII Portal</title>
@@ -13,11 +14,11 @@
   <nav class="nav">
     <div class="nav-brand">GFII</div>
 
-    <button class="nav-toggle" aria-label="Toggle navigation">
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-controls="portal-navigation" aria-expanded="false">
       ☰
     </button>
 
-    <div class="nav-links">
+    <div class="nav-links" id="portal-navigation">
       <a href="#" data-view="home">Home</a>
       <a href="#" data-view="members">Members</a>
       <a href="#" data-view="events">Events</a>
@@ -26,11 +27,13 @@
       <!-- Workspace unlocked after login -->
       <a href="/src/index.html" id="workspaceLink" hidden>Workspace</a>
 
+      <a href="/admin.html" id="adminLink" hidden>Applications</a>
       <button id="logoutBtn" class="btn-logout">Logout</button>
     </div>
   </nav>
 
-  <main class="main">
+  <p id="portalStatus" role="status">Checking member access…</p>
+  <main class="main" hidden>
     <h2 id="viewTitle" class="page-title">Home</h2>
 
     <!-- HOME -->
@@ -67,48 +70,21 @@
             </p>
 
             <div class="card-actions">
-              <button onclick="navigate('events')" class="btn-primary">
+              <button data-view="events" class="btn-primary">
                 Explore Events
               </button>
-              <button onclick="navigate('members')" class="btn-secondary">
+              <button data-view="members" class="btn-secondary">
                 View Members
               </button>
-              <button onclick="navigate('profile')" class="btn-secondary">
+              <button data-view="profile" class="btn-secondary">
                 View Profile
               </button>
-              <button onclick="location.href='/src/index.html'" class="btn-primary btn-workspace">
+              <a href="/src/index.html" class="btn-primary btn-workspace">
                 Go to Workspace
-              </button>
+              </a>
             </div>
           </div>
 
-          <!-- WEATHER / LOCAL CONTEXT -->
-          <div class="card">
-            <div class="card-meta">
-              <span class="card-label">Local Context</span>
-            </div>
-            <h3>Weather</h3>
-            <p class="card-helper">
-              Your local environmental signal to ground decisions in real‑world conditions.
-            </p>
-            <div id="weatherBox" class="weather-box">
-              Loading weather...
-            </div>
-          </div>
-
-          <!-- GLOBAL NEWS -->
-          <div class="card span-2">
-            <div class="card-meta">
-              <span class="card-label">Global Signal</span>
-            </div>
-            <h3>Global News</h3>
-            <p class="card-helper">
-              Worldwide signals shaping the GFII landscape and informing your next move.
-            </p>
-            <div id="newsBox" class="news-box">
-              <!-- filled by JS -->
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -120,8 +96,9 @@
         <p class="card-helper">
           Discover other GFII members, their focus areas, and potential collaboration paths.
         </p>
-        <input id="memberSearch" placeholder="Search members..." />
-        <div id="memberList">Loading members...</div>
+        <label for="memberSearch">Search the directory</label>
+        <input type="search" id="memberSearch" placeholder="Search members..." />
+        <div id="memberList" aria-live="polite">Loading members...</div>
       </div>
     </section>
 
@@ -132,10 +109,7 @@
         <p class="card-helper">
           Stay aligned with upcoming calls, founder sessions, and key GFII touchpoints.
         </p>
-        <ul class="event-list">
-          <li>Weekly Growth Call</li>
-          <li>Founder Session</li>
-        </ul>
+        <p>No events are currently listed.</p>
       </div>
     </section>
 
@@ -150,205 +124,12 @@
         <p>Email: <strong id="userEmail">—</strong></p>
         <p>Role: <strong id="userRole">Member</strong></p>
 
-        <button onclick="location.href='/login.html'" class="btn-secondary">
-          Reset Password
-        </button>
+        <a href="/onboarding.html" class="btn-secondary">Edit profile</a>
+        <a href="/login?mode=recovery" class="btn-secondary">Reset password</a>
       </div>
     </section>
   </main>
 
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
-    const supabase = createClient(
-      "https://adkljqadhghboezfazxz.supabase.co",
-      "sb_publishable_cEo9AM4ZL0T21rG-Fn1RlA_u2nW5vj6"
-    );
-
-    /* ======================
-       VIEW NAVIGATION
-    ====================== */
-
-    const views = document.querySelectorAll(".view");
-    const title = document.getElementById("viewTitle");
-
-    window.navigate = function (id) {
-      views.forEach(v => v.hidden = true);
-      document.getElementById(id).hidden = false;
-      title.textContent = id.charAt(0).toUpperCase() + id.slice(1);
-    };
-
-    document.querySelectorAll("[data-view]").forEach(link => {
-      link.onclick = e => {
-        e.preventDefault();
-        navigate(link.dataset.view);
-      };
-    });
-
-    // simple mobile nav toggle (relies on existing .nav / .nav-links)
-    const nav = document.querySelector(".nav");
-    const navToggle = document.querySelector(".nav-toggle");
-    const navLinks = document.querySelector(".nav-links");
-
-    if (navToggle) {
-      navToggle.addEventListener("click", () => {
-        nav.classList.toggle("nav-open");
-        navLinks.classList.toggle("nav-links-open");
-      });
-    }
-
-    /* ======================
-       APP LOADER (LOGIN = GATE)
-    ====================== */
-
-    async function init() {
-      const { data: { session } } = await supabase.auth.getSession();
-
-      if (!session) {
-        location.href = "/login.html";
-        return;
-      }
-
-      const user = session.user;
-
-      document.getElementById("userEmail").textContent = user.email;
-
-      // unlock workspace automatically after login
-      document.getElementById("workspaceLink").hidden = false;
-
-      await ensureProfile(user);
-      const profile = await loadProfile(user.id);
-
-      document.getElementById("userRole").textContent =
-        profile?.role || "Member";
-
-      loadMembers(user.id);
-      loadWeather();
-      loadNews();
-    }
-
-    /* ======================
-       PROFILE SYSTEM
-    ====================== */
-
-    async function ensureProfile(user) {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (!data) {
-        await supabase.from("profiles").insert({
-          id: user.id,
-          email: user.email
-        });
-      }
-    }
-
-    async function loadProfile(id) {
-      const { data } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-      return data;
-    }
-
-    /* ======================
-       MEMBERS
-    ====================== */
-
-    async function loadMembers(currentId) {
-      const { data } = await supabase
-        .from("profiles")
-        .select("name,focus")
-        .neq("id", currentId);
-
-      const list = document.getElementById("memberList");
-      list.innerHTML = "";
-
-      if (!data || data.length === 0) {
-        list.innerHTML = `
-          <div class="empty-state">
-            No members visible yet.
-          </div>
-        `;
-        return;
-      }
-
-      data.forEach(m => {
-        list.innerHTML += `
-          <div class="member">
-            <strong>${m.name || "Member"}</strong><br>
-            ${m.focus || ""}
-          </div>`;
-      });
-    }
-
-    /* ======================
-       WEATHER
-    ====================== */
-
-    async function loadWeather() {
-      try {
-        const res = await fetch(
-          "https://api.open-meteo.com/v1/forecast?latitude=37.77&longitude=-122.42&current_weather=true"
-        );
-
-        const data = await res.json();
-        const temp = data.current_weather.temperature;
-        const time = new Date(data.current_weather.time)
-          .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-        document.getElementById("weatherBox").innerHTML = `
-          <div class="weather-row">
-            <div class="weather-main">
-              <span class="weather-temp">${temp}°C</span>
-            </div>
-            <div class="weather-meta">
-              San Francisco • Updated ${time}
-            </div>
-          </div>
-        `;
-      } catch {
-        document.getElementById("weatherBox").innerHTML = `
-          <div class="empty-state">
-            Weather unavailable. No local signals yet.
-          </div>
-        `;
-      }
-    }
-
-    /* ======================
-       NEWS
-    ====================== */
-
-    async function loadNews() {
-      document.getElementById("newsBox").innerHTML = `
-        <div class="empty-state">
-          <p><strong>No news source connected.</strong></p>
-          <p class="empty-state-helper">
-            Connect a GNews API key to enable global signal tracking and see curated headlines here.
-          </p>
-          <button class="btn-primary" onclick="location.href='/settings.html'">
-            Connect News Source
-          </button>
-        </div>
-      `;
-    }
-
-    /* ======================
-       LOGOUT
-    ====================== */
-
-    document.getElementById("logoutBtn").onclick = async () => {
-      await supabase.auth.signOut();
-      location.href = "/login.html";
-    };
-
-    init();
-  </script>
+  <script type="module" src="/src/portal.js"></script>
 </body>
 </html>

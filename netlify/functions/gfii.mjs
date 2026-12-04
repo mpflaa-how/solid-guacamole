@@ -1,0 +1,167 @@
+import { getDatabase } from '@netlify/database';
+import { getUser } from '@netlify/identity';
+
+export const config = { path: '/api/:resource' };
+
+function json(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
+}
+
+function failure(status, message) {
+  return json({ error: message }, status);
+}
+
+function value(input, key, limit) {
+  const field = input?.[key];
+  if (typeof field !== 'string') return '';
+  const trimmed = field.trim();
+  return trimmed.length <= limit ? trimmed : '';
+}
+
+function id(value) {
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 && number <= 2147483647 ? number : null;
+}
+
+async function readBody(request) {
+  if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+    throw new Error('Expected JSON');
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error('Missing body');
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = '';
+  for (;;) {
+    const { done, value: chunk } = await reader.read();
+    if (done) break;
+    bytes += chunk.byteLength;
+    if (bytes > 24000) {
+      await reader.cancel();
+      throw new Error('Request too large');
+    }
+    text += decoder.decode(chunk, { stream: true });
+  }
+  return JSON.parse(text + decoder.decode());
+}
+
+export default async function handler(request) {
+  const url = new URL(request.url);
+  const resource = url.pathname.split('/').at(-1);
+  const write = request.method === 'POST';
+  if (!write && request.method !== 'GET') return failure(405, 'Method unavailable.');
+  if (write && request.headers.get('origin') !== url.origin) return failure(403, 'Request origin denied.');
+
+  let input;
+  if (write) {
+    try {
+      input = await readBody(request);
+    } catch {
+      return failure(400, 'Invalid request body.');
+    }
+  }
+
+  try {
+    if (resource === 'apply' && write) {
+      const name = value(input, 'name', 120);
+      const email = value(input, 'email', 254).toLowerCase();
+      const intent = value(input, 'intent', 2000);
+      if (!name || !intent || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return failure(400, 'Enter a valid name, email, and application response.');
+      }
+      const { sql } = getDatabase();
+      await sql`INSERT INTO applications (name, email, intent) VALUES (${name}, ${email}, ${intent})
+        ON CONFLICT (email) DO NOTHING`;
+      return json({ received: true }, 202);
+    }
+
+    const user = await getUser();
+    if (!user?.id || !user.email) return failure(401, 'Please sign in.');
+    const admin = user.roles?.includes('admin') === true;
+    const email = user.email.trim().toLowerCase();
+    const { sql } = getDatabase();
+
+    if (resource === 'applications') {
+      if (!admin) return failure(403, 'Administrator access required.');
+      if (!write) return json(await sql`SELECT id, name, email, intent, created_at
+        FROM applications WHERE status = 'pending' ORDER BY id LIMIT 100`);
+      const application = id(input?.id);
+      const decision = input?.decision;
+      if (!application || !['approved', 'rejected'].includes(decision)) return failure(400, 'Invalid decision.');
+      const rows = await sql`UPDATE applications SET status = ${decision}, reviewed_at = now(), reviewed_by = ${user.id}
+        WHERE id = ${application} AND status = 'pending' RETURNING id, email, status`;
+      return rows[0] ? json(rows[0]) : failure(409, 'This application has already been reviewed or removed.');
+    }
+
+    if (!admin) {
+      const approved = await sql`UPDATE applications SET identity_id = ${user.id}
+        WHERE email = ${email} AND status = 'approved' AND identity_id IS NULL RETURNING id`;
+      if (!approved.length) {
+        const membership = await sql`SELECT id FROM applications
+          WHERE identity_id = ${user.id} AND status = 'approved'`;
+        if (!membership.length) return failure(403, 'Membership approval required.');
+      }
+    }
+
+    if (resource === 'me' && !write) return json({ id: user.id, email: user.email, admin });
+
+    if (resource === 'profile') {
+      if (!write) {
+        const [profile] = await sql`SELECT name, statement, focus FROM profiles WHERE identity_id = ${user.id}`;
+        return json(profile ?? null);
+      }
+      const name = value(input, 'name', 120);
+      const statement = value(input, 'statement', 2000);
+      const focus = value(input, 'focus', 160);
+      if (!name || !statement || !focus) return failure(400, 'Enter your name, bio, and focus area.');
+      await sql`INSERT INTO profiles (identity_id, name, statement, focus)
+        VALUES (${user.id}, ${name}, ${statement}, ${focus})
+        ON CONFLICT (identity_id) DO UPDATE SET name = EXCLUDED.name, statement = EXCLUDED.statement, focus = EXCLUDED.focus`;
+      return json({ saved: true });
+    }
+
+    if (resource === 'members' && !write) return json(await sql`SELECT p.name, p.focus
+      FROM profiles p WHERE p.identity_id <> ${user.id} AND EXISTS (
+        SELECT 1 FROM applications a WHERE a.identity_id = p.identity_id AND a.status = 'approved'
+      ) ORDER BY p.name, p.identity_id LIMIT 100`);
+
+    if (resource === 'categories' && !write) return json(await sql`SELECT id, name FROM categories ORDER BY name`);
+
+    if (resource === 'threads') {
+      const category = id(write ? input?.category : url.searchParams.get('category'));
+      if (!category) return failure(400, 'Choose a category.');
+      if (!write) return json(await sql`SELECT id, title FROM threads WHERE category = ${category} ORDER BY id DESC LIMIT 100`);
+      const title = value(input, 'title', 120);
+      const body = value(input, 'body', 5000);
+      if (!title || !body) return failure(400, 'Enter a title and an opening post.');
+      const [thread] = await sql`WITH created AS (
+        INSERT INTO threads (category, title, author)
+        SELECT id, ${title}, ${user.id} FROM categories WHERE id = ${category} RETURNING id
+      ) INSERT INTO posts (thread, author, body)
+        SELECT id, ${user.id}, ${body} FROM created RETURNING thread AS id`;
+      return thread ? json(thread, 201) : failure(404, 'Category unavailable.');
+    }
+
+    if (resource === 'posts') {
+      const thread = id(write ? input?.thread : url.searchParams.get('thread'));
+      if (!thread) return failure(400, 'Choose a thread.');
+      if (!write) return json(await sql`SELECT body, created_at FROM (
+        SELECT id, body, created_at FROM posts WHERE thread = ${thread} ORDER BY id DESC LIMIT 100
+      ) recent ORDER BY id`);
+      const body = value(input, 'body', 5000);
+      if (!body) return failure(400, 'Enter a reply.');
+      const [post] = await sql`INSERT INTO posts (thread, author, body)
+        SELECT id, ${user.id}, ${body} FROM threads WHERE id = ${thread} RETURNING id`;
+      return post ? json(post, 201) : failure(404, 'Thread unavailable.');
+    }
+
+    return failure(404, 'Resource unavailable.');
+  } catch (error) {
+    console.error('GFII request failed', resource, error?.code || error?.name);
+    return failure(503, 'This service is temporarily unavailable. Please try again.');
+  }
+}

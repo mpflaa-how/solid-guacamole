@@ -1,2 +1,22 @@
-<h1>Application Under Review</h1>
-<p>You are not approved yet.</p>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Membership approval | GFII</title>
+</head>
+<body class="gfii-home">
+  <main class="home-main">
+    <section class="home-hero">
+      <h1>Membership approval required</h1>
+      <p class="home-summary">The GFII team must approve your membership before you can access the portal and workspace.</p>
+      <button type="button" id="exit-session" class="home-cta" disabled>Sign out</button>
+      <p id="approval-status" role="status"></p>
+      <a href="/">Back to GFII</a>
+    </section>
+  </main>
+  <script type="module" src="/src/not-approved.js"></script>
+</body>
+</html>

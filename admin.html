@@ -1,142 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GFII Admin</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Application review | GFII</title>
 </head>
-
 <body>
-
-<nav class="nav">
-  <h1>GFII — Admin</h1>
-  <button id="logout-btn" class="btn-logout" hidden>Log Out</button>
-</nav>
-
-<main>
-  <h2>Applications</h2>
-  <div id="applications-container">
-    <p>Loading applications…</p>
-  </div>
-</main>
-
-<script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
-  // Supabase public key (only safe to read public tables)
-  const supabaseUrl = 'https://adkljqadhghboezfazxz.supabase.co';
-  const supabaseKey = 'sb_publishable_cEo9AM4ZL0T21rG-Fn1RlA_u2nW5vj6';
-  const supabase = createClient(supabaseUrl, supabaseKey);
-
-  const logoutBtn = document.getElementById('logout-btn');
-  const container = document.getElementById('applications-container');
-
-  // ✅ Only these emails can access admin panel
-  const ADMIN_EMAILS = ['Mpflaa@gmail.com', 'airdogar@gmail.com'];
-
-  async function checkAdmin() {
-    const { data: { session } } = await supabase.auth.getSession();
-    const user = session?.user;
-
-    if (!user || !ADMIN_EMAILS.includes(user.email)) {
-      alert('Access denied. You are not an admin.');
-      window.location.href = '/login.html';
-      return null;
-    }
-
-    logoutBtn.hidden = false;
-    return user;
-  }
-
-  logoutBtn.addEventListener('click', async () => {
-    await supabase.auth.signOut();
-    window.location.href = '/login.html';
-  });
-
-  async function loadApplications() {
-    container.innerHTML = '<p>Loading applications…</p>';
-
-    const { data: apps, error } = await supabase
-      .from('applications')
-      .select('*')
-      .eq('status', 'pending')
-      .order('created_at', { ascending: true });
-
-    if (error) {
-      container.innerHTML = `<p>Error loading applications: ${error.message}</p>`;
-      return;
-    }
-
-    if (!apps.length) {
-      container.innerHTML = '<p>No pending applications.</p>';
-      return;
-    }
-
-    container.innerHTML = '';
-    apps.forEach(app => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <h3>${app.name}</h3>
-        <p><strong>Email:</strong> ${app.email}</p>
-        <p><strong>Working On:</strong> ${app.working_on}</p>
-        <p><strong>Why Join:</strong> ${app.why_join}</p>
-        <p><strong>Who They Want:</strong> ${app.who_they_want}</p>
-        <button class="approve-btn">Approve</button>
-        <button class="reject-btn">Reject</button>
-      `;
-
-      // ✅ Approve via serverless function
-      card.querySelector('.approve-btn').addEventListener('click', async () => {
-        try {
-          const res = await fetch('/.netlify/functions/approveuser', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: app.email })
-          });
-          const data = await res.json();
-          if (!res.ok || !data.approved) throw new Error('Approval failed');
-
-          // Update application status in public table
-          await supabase.from('applications').update({ status: 'approved' }).eq('id', app.id);
-          card.remove();
-        } catch (err) {
-          alert(err.message || 'Error approving user');
-          console.error(err);
-        }
-      });
-
-      // ✅ Reject via serverless function
-      card.querySelector('.reject-btn').addEventListener('click', async () => {
-        try {
-          const res = await fetch('/.netlify/functions/rejectuser', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: app.email })
-          });
-          const data = await res.json();
-          if (!res.ok || !data.rejected) throw new Error('Rejection failed');
-
-          // Update application status
-          await supabase.from('applications').update({ status: 'rejected' }).eq('id', app.id);
-          card.remove();
-        } catch (err) {
-          alert(err.message || 'Error rejecting user');
-          console.error(err);
-        }
-      });
-
-      container.appendChild(card);
-    });
-  }
-
-  // Initialize admin page
-  (async () => {
-    const user = await checkAdmin();
-    if (user) loadApplications();
-  })();
-</script>
-
+  <nav class="nav"><a class="nav-brand" href="/portal">GFII Portal</a></nav>
+  <main class="dashboard">
+    <h1>Application review</h1>
+    <p id="review-status" role="status">Checking administrator access…</p>
+    <section id="review-queue" aria-label="Pending applications"></section>
+  </main>
+  <script type="module" src="/src/admin.js"></script>
 </body>
 </html>
