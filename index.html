@@ -1,198 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GFII — Private Society</title>
-  <link rel="stylesheet" href="styles.css">
-
-  <style>
-    body {
-      margin: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      text-align: center;
-      overflow-x: hidden;
-    }
-
-    /* Subtle animated background */
-    .bg {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 20% 20%, rgba(201,169,110,0.08), transparent 40%),
-                  radial-gradient(circle at 80% 60%, rgba(201,169,110,0.05), transparent 50%);
-      animation: drift 12s ease-in-out infinite alternate;
-      z-index: -1;
-    }
-
-    @keyframes drift {
-      from { transform: translateY(-10px); }
-      to { transform: translateY(10px); }
-    }
-
-    .container {
-      max-width: 760px;
-      padding: 60px 24px;
-    }
-
-    h1 {
-      font-size: 3rem;
-      letter-spacing: -1px;
-      margin-bottom: 12px;
-    }
-
-    .divider {
-      width: 80px;
-      height: 1px;
-      margin: 20px auto;
-      background: linear-gradient(90deg, transparent, #c9a96e, transparent);
-    }
-
-    .tagline {
-      font-size: 1.15rem;
-      color: #aaa;
-      line-height: 1.7;
-      margin-bottom: 40px;
-    }
-
-    /* Manifesto line */
-    .manifesto {
-      font-size: 0.95rem;
-      color: #777;
-      margin-bottom: 40px;
-      line-height: 1.6;
-    }
-
-    .cta-group {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 14px 24px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 0.95rem;
-      letter-spacing: 0.5px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-primary {
-      background: #c9a96e;
-      color: #0e0e10;
-      font-weight: bold;
-    }
-
-    .btn-secondary {
-      border: 1px solid rgba(201,169,110,0.3);
-      color: #c9a96e;
-    }
-
-    /* subtle shimmer */
-    .btn::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.3), transparent);
-      transition: 0.5s;
-    }
-
-    .btn:hover::after {
-      left: 100%;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 12px rgba(201,169,110,0.25);
-    }
-
-    .footer {
-      margin-top: 60px;
-      font-size: 0.8rem;
-      color: #555;
-      letter-spacing: 1px;
-    }
-
-    /* hidden reveal section */
-    .reveal {
-      margin-top: 80px;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: 0.6s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .reveal p {
-      color: #888;
-      font-size: 0.95rem;
-      max-width: 500px;
-      margin: 0 auto;
-      line-height: 1.7;
-    }
-
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GFII is a private member community for people building projects, developing their skills, and sharing what they learn.">
+  <link rel="canonical" href="https://gfinspiredindividuals.com/">
+  <link rel="stylesheet" href="/styles.css">
+  <title>GFII | Private Member Community</title>
 </head>
-
-<body>
-
-<div class="bg"></div>
-
-<main class="container">
-
-  <h1>GFII</h1>
-
-  <div class="divider"></div>
-
-  <p class="tagline">
-    A private society of individuals committed to building,
-    evolving, and operating at a higher level.
-  </p>
-
-  <p class="manifesto">
-    Not a social network. Not a forum.  
-    A signal layer for people who take themselves seriously.
-  </p>
-
-  <div class="cta-group">
-    <a href="/apply.html" class="btn btn-primary">Request Access</a>
-    <a href="/login.html" class="btn btn-secondary">Member Login</a>
-  </div>
-
-  <div class="footer">
-    Admission is selective
-  </div>
-
-  <!-- Hidden depth -->
-  <div class="reveal" id="reveal">
-    <p>
-      GFII is built for those who are actively shaping their trajectory —
-      not observing others. Entry is reviewed. Presence is intentional.
-    </p>
-  </div>
-
-</main>
-
-<script>
-  // subtle scroll reveal
-  window.addEventListener('scroll', () => {
-    const el = document.getElementById('reveal');
-    if (window.scrollY > 40) {
-      el.classList.add('visible');
-    }
-  });
-</script>
-
+<body class="gfii-home">
+  <header class="home-bar">
+    <a class="nav-brand" href="/">GFII</a>
+    <a class="home-login" href="/login">Member login</a>
+  </header>
+  <main class="home-main">
+    <section class="home-hero">
+      <p class="home-kicker">Private member community</p>
+      <h1>Build with intention.</h1>
+      <p class="home-summary">GFII brings together people who are building projects, developing their skills, and sharing what they learn along the way.</p>
+      <a class="home-cta" href="/apply">Request access</a>
+    </section>
+    <section class="home-details" aria-labelledby="membership">
+      <h2 id="membership">How membership works</h2>
+      <p>Tell us what you’re working on and why you’d like to join. Applications are reviewed individually. Accepted members gain access to the directory and workspace.</p>
+    </section>
+  </main>
+  <footer class="home-footer">GFII</footer>
 </body>
 </html>

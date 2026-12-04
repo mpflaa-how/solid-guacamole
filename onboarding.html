@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GFII Onboarding</title>
@@ -18,92 +19,20 @@
 </head>
 <body>
 <main>
-  <h2>Welcome! Complete Your Profile</h2>
-  <div id="message" class="message" hidden></div>
-  <form id="onboarding-form">
-    <input type="text" id="name" placeholder="Full Name" required>
-    <textarea id="statement" placeholder="Your Statement / Bio" required></textarea>
-    <input type="text" id="focus" placeholder="Your Focus / Area of Expertise" required>
-    <button type="submit">Complete Onboarding</button>
+  <h1>Your member profile</h1>
+  <div id="message" role="status" class="message" hidden></div>
+  <form id="onboarding-form" hidden>
+    <label for="name">Full name</label>
+    <input maxlength="120" autocomplete="name" type="text" id="name" placeholder="Full Name" required>
+    <label for="statement">Bio</label>
+    <textarea maxlength="2000" id="statement" placeholder="Your Statement / Bio" required></textarea>
+    <label for="focus">Focus area</label>
+    <input maxlength="160" type="text" id="focus" placeholder="Your Focus / Area of Expertise" required>
+    <button type="submit">Save Profile</button>
   </form>
+  <a href="/portal">Back to portal</a>
 </main>
 
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-
-const supabase = createClient(
-  'https://adkljqadhghboezfazxz.supabase.co',
-  'sb_publishable_cEo9AM4ZL0T21rG-Fn1RlA_u2nW5vj6'
-);
-
-const form = document.getElementById('onboarding-form');
-const messageEl = document.getElementById('message');
-
-function showMessage(text, type='error') {
-  messageEl.textContent = text;
-  messageEl.className = 'message ' + type;
-  messageEl.hidden = false;
-}
-
-// ---------------- AUTH CHECK ----------------
-let currentUser;
-async function init() {
-  const { data: { session } } = await supabase.auth.getSession();
-
-  if (!session) {
-    location.href = '/login.html';
-    return;
-  }
-
-  currentUser = session.user;
-
-  // Optional: check if onboarding is already done
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('onboarding_complete')
-    .eq('id', currentUser.id)
-    .maybeSingle();
-
-  if (profile?.onboarding_complete) {
-    window.location.href = '/portal.html';
-  }
-}
-init();
-
-// ---------------- FORM SUBMIT ----------------
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const name = document.getElementById('name').value.trim();
-  const statement = document.getElementById('statement').value.trim();
-  const focus = document.getElementById('focus').value.trim();
-
-  if (!name || !statement || !focus) {
-    showMessage("All fields are required.");
-    return;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('profiles')
-      .upsert([{
-        id: currentUser.id,
-        name,
-        statement,
-        focus,
-        onboarding_complete: true
-      }], { onConflict: 'id' });
-
-    if (error) throw error;
-
-    showMessage("Onboarding complete! Redirecting…", "success");
-    setTimeout(() => window.location.href = '/portal.html', 1000);
-
-  } catch (err) {
-    console.error("Onboarding error:", err);
-    showMessage("Failed to complete onboarding: " + err.message);
-  }
-});
-</script>
+<script type="module" src="/src/onboarding.js"></script>
 </body>
 </html>

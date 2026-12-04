@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Community Forum</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -15,14 +17,15 @@
   </div>
 </nav>
 
-<main class="dashboard">
+<p id="forumStatus" role="status">Checking member access…</p>
+<main class="dashboard" hidden>
 
   <!-- Forum Header -->
   <div class="card">
     <h3>Community Forum</h3>
     <p class="profile-muted">Share ideas, ask questions, and connect with the community.</p>
 
-    <button class="btn-primary" id="newThreadBtn">Start New Thread</button>
+    <button class="btn-primary" id="newThreadBtn" disabled>Start New Thread</button>
   </div>
 
   <!-- Categories -->
@@ -42,24 +45,28 @@
     <h3>Posts</h3>
     <div id="postList">Select a thread to view posts.</div>
 
-    <textarea id="postInput" placeholder="Write a reply..." style="width:100%;height:100px;margin-top:1rem;"></textarea>
-    <button class="btn-primary" id="postSend">Reply</button>
+    <label for="postInput">Reply</label>
+    <textarea maxlength="5000" id="postInput" placeholder="Write a reply..." style="width:100%;height:100px;margin-top:1rem;"></textarea>
+    <button class="btn-primary" id="postSend" disabled>Reply</button>
   </div>
 
 </main>
 
 <!-- New Thread Modal -->
-<div id="threadModal" class="modal" hidden>
-  <div class="modal-content card">
-    <h3>Create New Thread</h3>
-    <input id="threadTitle" placeholder="Thread title" style="width:100%;margin-bottom:0.5rem;">
-    <textarea id="threadBody" placeholder="Thread content" style="width:100%;height:120px;"></textarea>
+<dialog id="threadModal" aria-labelledby="thread-heading">
+  <form id="threadForm" class="card">
+    <h3 id="thread-heading">Create New Thread</h3>
+    <p id="threadStatus" role="status"></p>
+    <label for="threadTitle">Title</label>
+    <input required maxlength="120" id="threadTitle" placeholder="Thread title" style="width:100%;margin-bottom:0.5rem;">
+    <label for="threadBody">Opening post</label>
+    <textarea required maxlength="5000" id="threadBody" placeholder="Thread content" style="width:100%;height:120px;"></textarea>
     <button class="btn-primary" id="threadCreate">Create Thread</button>
-    <button class="btn-secondary" id="threadCancel">Cancel</button>
-  </div>
-</div>
+    <button class="btn-secondary" type="button" id="threadCancel">Cancel</button>
+  </form>
+</dialog>
 
-<script src="./script.js"></script>
+<script type="module" src="./script.js"></script>
 
 </body>
 </html>

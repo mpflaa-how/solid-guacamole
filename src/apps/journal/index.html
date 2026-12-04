@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Journal</title>
 <link rel="stylesheet" href="/styles.css">
 </head>
@@ -15,12 +17,15 @@
   </div>
 </nav>
 
-<main class="dashboard">
+<p id="journal-status" role="status">Checking member access…</p>
+<main class="dashboard" hidden>
   <div class="card">
     <h3>Journal</h3>
-    <textarea style="width:100%;height:300px;"></textarea>
+    <label for="journal-entry">Your entry</label>
+    <textarea id="journal-entry" style="width:100%;height:300px;"></textarea>
   </div>
 </main>
 
+<script type="module" src="./script.js"></script>
 </body>
 </html>
