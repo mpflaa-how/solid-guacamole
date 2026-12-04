@@ -1,4 +1,4 @@
-import { requireMember } from '../../supabase.js';
+import { requireMember } from '../../api.js';
 
 if (await requireMember()) {
   const field = id => document.getElementById(id);

@@ -1,47 +1,21 @@
-import { supabase } from './supabase.js';
+import { api } from './api.js';
 
-    const applyForm = document.querySelector('.apply-form');
-    const msgDiv = document.getElementById('apply-msg');
+const form = document.querySelector('.apply-form');
+const message = document.querySelector('#apply-msg');
+const button = form.querySelector('button');
 
-    function showMessage(text, type='info') {
-      msgDiv.textContent = text;
-      msgDiv.className = 'message ' + type;
-      msgDiv.hidden = false;
-    }
-
-    applyForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = applyForm.querySelector('button');
-      btn.disabled = true;
-      btn.textContent = 'Submitting…';
-      msgDiv.hidden = true;
-
-      const formData = new FormData(applyForm);
-      const data = {
-        name: formData.get('name').trim(),
-        email: formData.get('email').trim().toLowerCase(),
-        working_on: formData.get('intent').trim(),
-        why_join: formData.get('intent').trim(),
-        who_they_want: '', // optional field
-        status: 'pending'
-      };
-
-      try {
-        if (!data.name || !data.why_join) {
-          showMessage('Enter your name and tell us why you want to join.', 'error');
-          return;
-        }
-        const { error } = await supabase.from('applications').insert([data]);
-        if (error) throw error;
-
-        showMessage('Application submitted! You will be notified when approved.', 'success');
-        applyForm.reset();
-      } catch (err) {
-        showMessage('Unable to submit your application right now. Please try again.', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Application';
-      }
-    });
-
-applyForm.querySelector('button').disabled = false;
+button.disabled = false;
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  button.disabled = true;
+  message.hidden = true;
+  try {
+    const { error } = await api('apply', Object.fromEntries(new FormData(form)));
+    message.className = 'message ' + (error ? 'error' : 'success');
+    message.textContent = error || 'Application received. If approved, you’ll receive an invitation by email.';
+    message.hidden = false;
+    if (!error) form.reset();
+  } finally {
+    button.disabled = false;
+  }
+});

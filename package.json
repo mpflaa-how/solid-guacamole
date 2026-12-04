@@ -8,6 +8,7 @@
     "esbuild": "^0.25.0"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.0"
+    "@netlify/database": "2.0.4",
+    "@netlify/identity": "2.0.1"
   }
 }

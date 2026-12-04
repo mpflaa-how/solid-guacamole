@@ -7,13 +7,13 @@
   <link rel="stylesheet" href="/styles.css">
   <title>Application review | GFII</title>
 </head>
-<body class="gfii-home">
-  <main class="home-main">
-    <section class="home-hero">
-      <h1>Application review</h1>
-      <p class="home-summary">GFII operators review membership applications in the Supabase dashboard.</p>
-      <a href="/portal" class="home-cta">Back to the portal</a>
-    </section>
+<body>
+  <nav class="nav"><a class="nav-brand" href="/portal">GFII Portal</a></nav>
+  <main class="dashboard">
+    <h1>Application review</h1>
+    <p id="review-status" role="status">Checking administrator access…</p>
+    <section id="review-queue" aria-label="Pending applications"></section>
   </main>
+  <script type="module" src="/src/admin.js"></script>
 </body>
 </html>

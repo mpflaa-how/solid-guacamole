@@ -1,15 +1,13 @@
-import { supabase } from './supabase.js';
+import {
+  acceptInvite, handleAuthCallback, login as signIn, requestPasswordRecovery, updateUser,
+} from '@netlify/identity';
 
 const login = document.querySelector('#login-form');
 const recovery = document.querySelector('#recovery-form');
 const reset = document.querySelector('#reset-form');
 const message = document.querySelector('#auth-message');
-const callback = new URLSearchParams(location.hash.slice(1));
-const query = new URLSearchParams(location.search);
-const acceptingInvite = callback.get('type') === 'invite' && callback.has('access_token');
-const recovering = callback.get('type') === 'recovery' || acceptingInvite;
-const callbackError = callback.has('error') || query.has('error');
-let canSetPassword = false;
+const resetHeading = document.querySelector('#reset-heading');
+let callback;
 
 function show(form) {
   for (const candidate of [login, recovery, reset]) candidate.hidden = candidate !== form;
@@ -22,7 +20,7 @@ function notify(text, type = 'error') {
   message.hidden = false;
 }
 
-function onSubmit(form, run) {
+function onSubmit(form, run, failure) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const button = form.querySelector('button');
@@ -31,7 +29,7 @@ function onSubmit(form, run) {
     try {
       await run();
     } catch {
-      notify('Something went wrong. Please try again.');
+      notify(failure);
     } finally {
       button.disabled = false;
     }
@@ -39,29 +37,22 @@ function onSubmit(form, run) {
 }
 
 onSubmit(login, async () => {
-  const email = document.querySelector('#login-email').value.trim();
-  const password = document.querySelector('#login-password').value;
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) notify('Unable to sign in. Check your credentials or request a password reset.');
-  else location.replace('/portal');
-});
+  await signIn(document.querySelector('#login-email').value.trim(), document.querySelector('#login-password').value);
+  location.replace('/portal');
+}, 'Unable to sign in. Check your credentials or request a password reset.');
 
 onSubmit(recovery, async () => {
-  const email = document.querySelector('#recovery-email').value.trim();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: location.origin + '/login.html',
-  });
-  if (error) notify('Unable to request a reset right now. Please try again.');
-  else notify('If that address has an account, a reset link will arrive by email.', 'success');
-});
+  await requestPasswordRecovery(document.querySelector('#recovery-email').value.trim());
+  notify('If that address has an account, a reset link will arrive by email.', 'success');
+}, 'Unable to request a reset right now. Please try again.');
 
 onSubmit(reset, async () => {
-  if (!canSetPassword) return;
   const password = document.querySelector('#new-password').value;
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) notify('Unable to save that password. Try a stronger password or request a new link.');
-  else location.replace('/portal');
-});
+  if (callback?.type === 'invite') await acceptInvite(callback.token, password);
+  else if (callback?.type === 'recovery' && callback.user) await updateUser({ password });
+  else throw new Error('Invalid callback');
+  location.replace('/portal');
+}, 'Unable to save that password. Check the link or try a stronger password.');
 
 for (const [id, form] of [['show-recovery', recovery], ['show-login', login]]) {
   document.getElementById(id).addEventListener('click', event => {
@@ -71,32 +62,14 @@ for (const [id, form] of [['show-recovery', recovery], ['show-login', login]]) {
   });
 }
 
-supabase.auth.onAuthStateChange(event => {
-  if (event === 'PASSWORD_RECOVERY' || (acceptingInvite && event === 'SIGNED_IN')) {
-    canSetPassword = true;
+try {
+  callback = await handleAuthCallback();
+  if (callback?.type === 'invite' || callback?.type === 'recovery') {
     show(reset);
+    resetHeading.textContent = callback.type === 'invite' ? 'Accept your invitation' : 'Reset your password';
     reset.querySelector('input').focus();
-  }
-});
-
-async function initialize() {
-  if (callbackError) {
-    show(recovery);
-    notify('This sign-in link could not be used. Request a new password reset link.');
-    return;
-  }
-  if (recovering && !canSetPassword) {
-    show(recovery);
-    notify('Open the password reset link from your email to set a new password.');
-    return;
-  }
-  if (query.get('mode') === 'recovery') {
-    show(recovery);
-    return;
-  }
-  if (canSetPassword) return;
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session && !canSetPassword) location.replace('/portal');
+  } else if (callback?.user) location.replace('/portal');
+  else if (new URLSearchParams(location.search).get('mode') === 'recovery') show(recovery);
+} catch {
+  notify('This sign-in link could not be used. Request a new link or contact the GFII team.');
 }
-
-initialize().catch(() => notify('Sign-in is temporarily unavailable.'));

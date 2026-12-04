@@ -1,4 +1,4 @@
-import { requireMember, supabase } from './supabase.js';
+import { api, requireMember } from './api.js';
 
 const user = await requireMember();
 if (user) {
@@ -11,8 +11,7 @@ if (user) {
     message.hidden = false;
   }
 
-  const { data, error } = await supabase.from('profiles')
-    .select('name,statement,focus').eq('id', user.id).maybeSingle();
+  const { data, error } = await api('profile');
   if (error) notify('Your profile could not be loaded. Refresh to try again.');
   else {
     for (const field of fields) document.getElementById(field).value = data?.[field] || '';
@@ -26,8 +25,7 @@ if (user) {
       }
       button.disabled = true;
       try {
-        const { error: saveError } = await supabase.from('profiles')
-          .upsert({ id: user.id, ...changes, onboarding_complete: true }, { onConflict: 'id' });
+        const { error: saveError } = await api('profile', changes);
         if (saveError) notify('Unable to save your profile. Please try again.');
         else location.replace('/portal');
       } finally {

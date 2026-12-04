@@ -1,4 +1,5 @@
-import { requireMember, supabase } from './supabase.js';
+import { logout } from '@netlify/identity';
+import { api, requireMember } from './api.js';
 
 const user = await requireMember();
 if (user) {
@@ -26,27 +27,25 @@ if (user) {
     toggle.setAttribute('aria-expanded', String(navigation.classList.toggle('nav-links-open')));
   });
   document.querySelector('#logoutBtn').addEventListener('click', async () => {
-    const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) document.querySelector('#portalStatus').textContent = 'Unable to log out. Please try again.';
-    else location.replace('/login');
+    try {
+      await logout();
+      location.replace('/login');
+    } catch {
+      document.querySelector('#portalStatus').textContent = 'Unable to log out. Please try again.';
+    }
   });
 
   document.querySelector('#userEmail').textContent = user.email;
-  document.querySelector('#userRole').textContent = user.app_metadata?.role === 'admin' ? 'Admin' : 'Member';
+  document.querySelector('#userRole').textContent = user.admin ? 'Admin' : 'Member';
   document.querySelector('#workspaceLink').hidden = false;
+  document.querySelector('#adminLink').hidden = !user.admin;
   document.querySelector('main').hidden = false;
   document.querySelector('#portalStatus').textContent = '';
   navigate('home');
 
   const list = document.querySelector('#memberList');
   const search = document.querySelector('#memberSearch');
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('name,focus')
-    .neq('id', user.id)
-    .not('name', 'is', null)
-    .order('name')
-    .limit(100);
+  const { data, error } = await api('members');
 
   if (error) list.textContent = 'The member directory is temporarily unavailable.';
   else {

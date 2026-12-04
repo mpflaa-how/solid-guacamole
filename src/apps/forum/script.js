@@ -1,4 +1,4 @@
-import { requireMember, supabase } from '../../supabase.js';
+import { api, requireMember } from '../../api.js';
 
 const user = await requireMember();
 if (user) {
@@ -34,8 +34,7 @@ if (user) {
     send.disabled = true;
     threadList.textContent = 'Loading threads…';
     postList.textContent = 'Select a thread to view posts.';
-    const { data, error } = await supabase.from('threads').select('id,title')
-      .eq('category', id).order('created_at', { ascending: false }).limit(100);
+    const { data, error } = await api('threads?category=' + id);
     if (categoryId !== id) return;
     if (error) threadList.textContent = 'Threads could not be loaded.';
     else if (data.length === 0) threadList.textContent = 'No threads yet.';
@@ -46,8 +45,7 @@ if (user) {
     threadId = id;
     send.disabled = false;
     postList.textContent = 'Loading posts…';
-    const { data, error } = await supabase.from('posts').select('body,created_at')
-      .eq('thread', id).order('created_at').limit(100);
+    const { data, error } = await api('posts?thread=' + id);
     if (threadId !== id) return;
     if (error) postList.textContent = 'Posts could not be loaded.';
     else if (data.length === 0) postList.textContent = 'No replies yet.';
@@ -79,25 +77,18 @@ if (user) {
     const category = categoryId;
     button.disabled = true;
     try {
-      const { data, error } = await supabase.from('threads')
-        .insert({ category, title: heading, preview: opening.slice(0, 80), author: user.id })
-        .select('id').single();
+      const { data, error } = await api('threads', { category, title: heading, body: opening });
       if (error) {
         dialogStatus.textContent = 'The thread could not be created. Your draft is still here.';
         return;
       }
 
-      const { error: postError } = await supabase.from('posts')
-        .insert({ thread: data.id, author: user.id, body: opening });
       modal.close();
       title.value = '';
       body.value = '';
       await selectCategory(category);
       await selectThread(data.id);
-      if (postError) reply.value = opening;
-      status.textContent = postError
-        ? 'Thread created. The opening post could not be saved and is ready to retry as a reply.'
-        : 'Thread created.';
+      status.textContent = 'Thread created.';
     } finally {
       button.disabled = false;
     }
@@ -109,7 +100,7 @@ if (user) {
     if (!id || !text) return;
     send.disabled = true;
     try {
-      const { error } = await supabase.from('posts').insert({ thread: id, author: user.id, body: text });
+      const { error } = await api('posts', { thread: id, body: text });
       if (error) status.textContent = 'Your reply could not be sent. Please try again.';
       else {
         if (reply.value.trim() === text) reply.value = '';
@@ -123,7 +114,7 @@ if (user) {
 
   document.querySelector('main').hidden = false;
   status.textContent = '';
-  const { data, error } = await supabase.from('categories').select('id,name').order('name').limit(100);
+  const { data, error } = await api('categories');
   if (error) categoryList.textContent = 'Categories could not be loaded.';
   else if (data.length === 0) categoryList.textContent = 'No categories are available.';
   else renderButtons(categoryList, data, selectCategory);

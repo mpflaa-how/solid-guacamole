@@ -1,4 +1,4 @@
-import { requireMember } from '../../supabase.js';
+import { requireMember } from '../../api.js';
 
 const user = await requireMember();
 if (user) {

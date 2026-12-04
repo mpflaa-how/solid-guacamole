@@ -11,7 +11,7 @@ const files = [
 await Promise.all(files.map(path => cp(path, 'dist/' + path, { recursive: true })));
 await build({
   entryPoints: [
-    'src/not-approved.js', 'src/apply.js', 'src/login.js', 'src/portal.js', 'src/onboarding.js', 'src/app-loader.js',
+    'src/identity-callback.js', 'src/admin.js', 'src/not-approved.js', 'src/apply.js', 'src/login.js', 'src/portal.js', 'src/onboarding.js', 'src/app-loader.js',
     'src/apps/forum/script.js', 'src/apps/finance-os/script.js', 'src/apps/journal/script.js',
   ],
   bundle: true,

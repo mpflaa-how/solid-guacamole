@@ -1,4 +1,5 @@
 # GFII platform audit
+For current deployment and backend setup, see [Netlify rollout](NETLIFY-ROLLOUT.md). The Supabase rollout section below describes the original audit patch.
 
 The live Netlify project `gfii` was serving `solid-guacamole` commit `465b85c` on `main`. This PR starts from the newer GitHub main commit `955447c`, which adds the forum. Production returned HTTP 200 for the homepage, application and login. The production deploy reported seven legacy functions and zero custom header rules. The sitemap and robots file returned 404.
 

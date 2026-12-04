@@ -1,4 +1,4 @@
-import { requireMember } from './supabase.js';
+import { requireMember } from './api.js';
 
 const grid = document.querySelector('#appGrid');
 const apps = ['journal', 'finance-os', 'forum'];
