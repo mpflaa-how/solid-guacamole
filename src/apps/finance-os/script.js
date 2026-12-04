@@ -6,6 +6,9 @@ if (await requireMember()) {
   const number = id => field(id).valueAsNumber;
   for (const button of document.querySelectorAll('.tab-btn')) {
     button.addEventListener('click', () => {
+      for (const control of document.querySelectorAll('.tab-btn')) {
+        control.setAttribute('aria-pressed', String(control === button));
+      }
       for (const tab of document.querySelectorAll('.tab')) {
         tab.hidden = tab.id !== 'tab-' + button.dataset.tab;
       }
