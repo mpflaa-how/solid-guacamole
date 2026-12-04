@@ -5,29 +5,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Finance OS</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/workspace.css">
 </head>
 
-<body>
+<body class="tool-page">
 
-<nav class="nav">
-  <div class="nav-brand">Finance OS</div>
-  <div class="nav-links">
-    <a href="/src/index.html">← Workspace</a>
-  </div>
-</nav>
+<header class="tool-topbar"><a class="wordmark" href="/portal">GFII</a><a class="quiet-button" href="/portal#workspace">Back to workspace</a></header>
 
 <main class="dashboard" hidden>
 
   <div class="card">
-    <h3>Finance OS</h3>
+    <h1>Finance OS</h1>
     <p class="profile-muted">Track session expenses or estimate interest and loan payments.</p>
 
     <!-- Tabs -->
     <div class="tab-row">
-      <button class="tab-btn" data-tab="budget">Budget</button>
-      <button class="tab-btn" data-tab="calculator">Calculator</button>
-      <button class="tab-btn" data-tab="tools">Money Tools</button>
+      <button class="tab-btn" data-tab="budget" aria-pressed="true">Budget</button>
+      <button class="tab-btn" data-tab="calculator" aria-pressed="false">Calculator</button>
+      <button class="tab-btn" data-tab="tools" aria-pressed="false">Money Tools</button>
     </div>
   </div>
 
@@ -48,7 +43,7 @@
   <div class="card tab" id="tab-calculator" hidden style="max-width:300px;">
     <h3>Calculator</h3>
     <input id="calcDisplay" aria-label="Calculator display" style="width:100%;font-size:1.5rem;margin-bottom:1rem;" readonly>
-    <div id="calcButtons" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;">
+    <div id="calcButtons" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.5rem;">
       <button>7</button><button>8</button><button>9</button><button>/</button>
       <button>4</button><button>5</button><button>6</button><button>*</button>
       <button>1</button><button>2</button><button>3</button><button>-</button>
