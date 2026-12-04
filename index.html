@@ -3,29 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="GFII is a private member community for people building projects, developing their skills, and sharing what they learn.">
+  <meta name="description" content="GFII is a private workspace and community for founders, creators, and independent builders to plan their next step, share work in progress, and get feedback.">
+  <meta property="og:title" content="GFII | A private community for people building something">
+  <meta property="og:description" content="Set your next priority, share work in progress, and connect with other builders.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gfinspiredindividuals.com/">
   <link rel="canonical" href="https://gfinspiredindividuals.com/">
   <link rel="stylesheet" href="/styles.css">
-  <title>GFII | Private Member Community</title>
+  <title>GFII | A private community for people building something</title>
 </head>
-<body class="gfii-home">
+<body class="gfii-home membership-home">
   <header class="home-bar">
-    <a class="nav-brand" href="/">GFII</a>
+    <a class="nav-brand" href="/" aria-label="GFII home">GFII</a>
     <a class="home-login" href="/login">Member login</a>
   </header>
   <main class="home-main">
     <section class="home-hero">
-      <p class="home-kicker">Private member community</p>
-      <h1>Build with intention.</h1>
-      <p class="home-summary">GFII brings together people who are building projects, developing their skills, and sharing what they learn along the way.</p>
-      <a class="home-cta" href="/apply">Request access</a>
+      <p class="home-kicker">Private community for founders, creators, and independent builders</p>
+      <h1>Get your next project moving.</h1>
+      <p class="home-summary">Turn an idea into a next step. Use GFII to set your priorities, share work in progress, and find other builders who can help you think through what comes next.</p>
+      <div class="membership-actions">
+        <a class="home-cta" href="/apply">Apply for membership</a>
+        <a class="home-login" href="#benefits">See what’s inside</a>
+      </div>
     </section>
-    <section class="home-details" aria-labelledby="membership">
+
+    <section class="member-benefits" aria-labelledby="benefits">
+      <h2 id="benefits">What you can do inside GFII</h2>
+      <div class="benefit-grid">
+        <article>
+          <h3>Decide what to work on next</h3>
+          <p>Use Today’s Focus to set and check off priorities. Capture ideas and decisions in your Journal.</p>
+        </article>
+        <article>
+          <h3>Get a second pair of eyes</h3>
+          <p>Post a draft, ask a specific question, or share a lesson in the Community Forum.</p>
+        </article>
+        <article>
+          <h3>Find people with relevant skills</h3>
+          <p>Browse the member directory by focus area to see who’s working on something related to your project.</p>
+        </article>
+      </div>
+      <p class="benefit-note">The workspace also includes Finance OS for tracking expenses during a session and estimating interest or loan payments.</p>
+    </section>
+
+    <section class="member-fit" aria-labelledby="fit">
+      <h2 id="fit">Bring a project and a question</h2>
+      <p>GFII is for people actively working on a business, product, or creative project. You can join with an early idea or an existing project. Come ready to explain what you’re working on and share what you learn along the way.</p>
+    </section>
+
+    <section class="member-process" aria-labelledby="membership">
       <h2 id="membership">How membership works</h2>
-      <p>Tell us what you’re working on and why you’d like to join. Applications are reviewed individually. Accepted members gain access to the directory and workspace.</p>
+      <ol>
+        <li><strong>Apply.</strong> Tell us what you’re building, where you could use input, and what you’d like to share.</li>
+        <li><strong>Get reviewed.</strong> GFII reviews each application individually.</li>
+        <li><strong>Accept your invitation.</strong> Approved applicants get an email invite to the private workspace, directory, and forum.</li>
+      </ol>
+      <a class="home-cta" href="/apply">Apply for membership</a>
     </section>
   </main>
-  <footer class="home-footer">GFII</footer>
+  <footer class="home-footer">GFII · Build with intention.</footer>
   <script type="module" src="/src/identity-callback.js"></script>
 </body>
 </html>
