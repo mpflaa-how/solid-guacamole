@@ -35,6 +35,49 @@ async function loadSession() {
     : 'The host hasn’t set the next session yet.');
 }
 
+function nextStepPanel(request) {
+  const panel = element('section', '', 'next-step');
+  panel.append(element('h3', 'Next step'));
+  if (!request.mine) {
+    const date = request.next_step_by ? ' · By ' + request.next_step_by : '';
+    const completed = request.next_step_done ? ' · Done' : '';
+    panel.append(element('p', request.next_step ? request.next_step + date + completed : 'No next step saved yet.'));
+    return panel;
+  }
+
+  const form = element('form');
+  const step = element('input');
+  step.id = 'step-' + request.id;
+  step.name = 'step';
+  step.maxLength = 300;
+  step.required = true;
+  step.placeholder = 'Send my first offer to one person';
+  step.value = request.next_step ?? '';
+  const by = element('input');
+  by.type = 'date';
+  by.name = 'by';
+  by.id = 'step-by-' + request.id;
+  by.value = request.next_step_by ?? '';
+  const stepLabel = element('label', 'What will you do?');
+  stepLabel.htmlFor = step.id;
+  const dateLabel = element('label', 'By when? (optional)');
+  dateLabel.htmlFor = by.id;
+  const doneLabel = element('label', '', 'check-label');
+  const done = element('input');
+  done.type = 'checkbox';
+  done.checked = request.next_step_done;
+  doneLabel.append(done, 'I took this step');
+  const status = element('p');
+  status.setAttribute('role', 'status');
+  form.append(stepLabel, step, dateLabel, by, doneLabel, element('button', 'Save next step', 'button'), status);
+  handleForm(form, async fields => {
+    const { error } = await api('circle-next-step', { requestId: request.id, ...fields, done: done.checked });
+    status.textContent = error || 'Next step saved.';
+  });
+  panel.append(form);
+  return panel;
+}
+
 function requestCard(request) {
   const card = element('details');
   const summary = element('summary', request.project);
@@ -54,7 +97,7 @@ function requestCard(request) {
   field.maxLength = 2000;
   label.htmlFor = field.id;
   form.append(label, field, element('button', user.admin ? 'Send reply' : 'Send follow-up', 'button'), status);
-  card.append(summary, original, replies, form);
+  card.append(summary, original, nextStepPanel(request), replies, form);
 
   async function loadReplies() {
     const { data, error } = await api('circle-replies?requestId=' + request.id);

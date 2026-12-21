@@ -111,7 +111,8 @@ export default async function handler(request) {
 
     if (resource === 'circle-requests') {
       if (!write) return json(await sql`
-        SELECT r.id, r.project, r.question, r.created_at, (r.member_id = ${user.id}) AS mine,
+        SELECT r.id, r.project, r.question, r.created_at, r.next_step,
+          to_char(r.next_step_by, 'YYYY-MM-DD') AS next_step_by, r.next_step_done, (r.member_id = ${user.id}) AS mine,
           EXISTS (SELECT 1 FROM circle_replies p WHERE p.request_id = r.id AND p.is_host) AS answered
         FROM circle_requests r
         WHERE ${admin} OR r.member_id = ${user.id}
@@ -122,6 +123,23 @@ export default async function handler(request) {
       const [created] = await sql`INSERT INTO circle_requests (member_id, project, question)
         VALUES (${user.id}, ${project}, ${question}) RETURNING id`;
       return json(created, 201);
+    }
+
+    if (resource === 'circle-next-step' && write) {
+      const requestId = id(input?.requestId);
+      const step = value(input, 'step', 300);
+      const by = value(input, 'by', 10);
+      const parsed = new Date(by + 'T00:00:00Z');
+      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(by) && Number.isFinite(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === by && !by.startsWith('0000');
+      if (!requestId || !step || (input?.by && !validDate) || typeof input?.done !== 'boolean') {
+        return failure(400, 'Enter a next step and a valid date if you choose one.');
+      }
+      const [updated] = await sql`UPDATE circle_requests
+        SET next_step = ${step}, next_step_by = ${by || null}, next_step_done = ${input.done}
+        WHERE id = ${requestId} AND member_id = ${user.id}
+        RETURNING id`;
+      return updated ? json({ saved: true }) : failure(404, 'Request unavailable.');
     }
 
     if (resource === 'circle-replies') {
