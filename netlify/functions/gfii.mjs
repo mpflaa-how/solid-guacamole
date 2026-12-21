@@ -109,6 +109,71 @@ export default async function handler(request) {
 
     if (resource === 'me' && !write) return json({ id: user.id, email: user.email, admin });
 
+    if (resource === 'circle-requests') {
+      if (!write) return json(await sql`
+        SELECT r.id, r.project, r.question, r.created_at, r.next_step,
+          to_char(r.next_step_by, 'YYYY-MM-DD') AS next_step_by, r.next_step_done, (r.member_id = ${user.id}) AS mine,
+          EXISTS (SELECT 1 FROM circle_replies p WHERE p.request_id = r.id AND p.is_host) AS answered
+        FROM circle_requests r
+        WHERE ${admin} OR r.member_id = ${user.id}
+        ORDER BY r.id DESC LIMIT 100`);
+      const project = value(input, 'project', 160);
+      const question = value(input, 'question', 2000);
+      if (!project || !question) return failure(400, 'Enter what you’re working on and where you need a hand.');
+      const [created] = await sql`INSERT INTO circle_requests (member_id, project, question)
+        VALUES (${user.id}, ${project}, ${question}) RETURNING id`;
+      return json(created, 201);
+    }
+
+    if (resource === 'circle-next-step' && write) {
+      const requestId = id(input?.requestId);
+      const step = value(input, 'step', 300);
+      const by = value(input, 'by', 10);
+      const parsed = new Date(by + 'T00:00:00Z');
+      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(by) && Number.isFinite(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === by && !by.startsWith('0000');
+      if (!requestId || !step || (input?.by && !validDate) || typeof input?.done !== 'boolean') {
+        return failure(400, 'Enter a next step and a valid date if you choose one.');
+      }
+      const [updated] = await sql`UPDATE circle_requests
+        SET next_step = ${step}, next_step_by = ${by || null}, next_step_done = ${input.done}
+        WHERE id = ${requestId} AND member_id = ${user.id}
+        RETURNING id`;
+      return updated ? json({ saved: true }) : failure(404, 'Request unavailable.');
+    }
+
+    if (resource === 'circle-replies') {
+      const requestId = id(write ? input?.requestId : url.searchParams.get('requestId'));
+      if (!requestId) return failure(400, 'Choose a request.');
+      const [thread] = await sql`SELECT id FROM circle_requests
+        WHERE id = ${requestId} AND (${admin} OR member_id = ${user.id})`;
+      if (!thread) return failure(404, 'Request unavailable.');
+      if (!write) return json(await sql`SELECT is_host, body, created_at FROM circle_replies
+        WHERE request_id = ${requestId} ORDER BY id`);
+      const body = value(input, 'body', 2000);
+      if (!body) return failure(400, 'Enter a reply or follow-up.');
+      await sql`INSERT INTO circle_replies (request_id, is_host, body) VALUES (${requestId}, ${admin}, ${body})`;
+      return json({ saved: true }, 201);
+    }
+
+    if (resource === 'circle-session') {
+      if (!write) {
+        const [session] = await sql`SELECT starts_at, meeting_url FROM circle_session
+          WHERE starts_at > now() - interval '2 hours'`;
+        return json(session ?? null);
+      }
+      if (!admin) return failure(403, 'Administrator access required.');
+      const startsAt = new Date(value(input, 'startsAt', 40));
+      const meetingUrl = URL.parse(value(input, 'meetingUrl', 1500));
+      if (!(startsAt.getTime() > Date.now()) || meetingUrl?.protocol !== 'https:' ||
+          meetingUrl.username || meetingUrl.password) {
+        return failure(400, 'Enter a future date and a valid HTTPS meeting link.');
+      }
+      await sql`INSERT INTO circle_session (starts_at, meeting_url) VALUES (${startsAt.toISOString()}, ${meetingUrl.href})
+        ON CONFLICT (singleton) DO UPDATE SET starts_at = EXCLUDED.starts_at, meeting_url = EXCLUDED.meeting_url`;
+      return json({ saved: true });
+    }
+
     if (resource === 'profile') {
       if (!write) {
         const [profile] = await sql`SELECT name, statement, focus FROM profiles WHERE identity_id = ${user.id}`;
