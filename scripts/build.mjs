@@ -6,7 +6,7 @@ await mkdir('dist', { recursive: true });
 const files = [
   'index.html', 'apply.html', 'login.html', 'portal.html', 'onboarding.html',
   'admin.html', 'not-approved.html', '404.html', 'styles.css', 'workspace.css', 'robots.txt', 'sitemap.xml',
-  'src/index.html', 'src/apps',
+  'src/index.html', 'src/apps', 'brand',
 ];
 await Promise.all(files.map(path => cp(path, 'dist/' + path, { recursive: true })));
 await build({
