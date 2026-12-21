@@ -6,12 +6,12 @@ await mkdir('dist', { recursive: true });
 const files = [
   'index.html', 'apply.html', 'login.html', 'portal.html', 'onboarding.html',
   'admin.html', 'not-approved.html', '404.html', 'styles.css', 'workspace.css', 'robots.txt', 'sitemap.xml',
-  'src/index.html', 'src/apps',
+  'src/index.html', 'src/apps', 'brand', 'circle.css',
 ];
 await Promise.all(files.map(path => cp(path, 'dist/' + path, { recursive: true })));
 await build({
   entryPoints: [
-    'src/identity-callback.js', 'src/admin.js', 'src/not-approved.js', 'src/apply.js', 'src/login.js', 'src/portal.js', 'src/onboarding.js', 'src/app-loader.js',
+    'src/identity-callback.js', 'src/admin.js', 'src/not-approved.js', 'src/apply.js', 'src/login.js', 'src/circle.js', 'src/onboarding.js', 'src/app-loader.js',
     'src/apps/forum/script.js', 'src/apps/finance-os/script.js', 'src/apps/journal/script.js',
   ],
   bundle: true,

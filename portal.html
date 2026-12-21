@@ -2,111 +2,54 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="/workspace.css">
-  <title>Workspace | GFII</title>
+  <link rel="icon" href="/brand/gfii-circle.png">
+  <link rel="stylesheet" href="/circle.css">
+  <title>The Circle | GFII</title>
 </head>
-<body class="workspace">
-  <p id="portalStatus" class="access-status" role="status">Checking member access…</p>
-  <div id="workspace-shell" class="workspace-shell" hidden>
-    <a class="skip-link" href="#workspace-main">Skip to content</a>
-    <aside class="sidebar">
-      <a class="wordmark" href="/portal#home">GFII</a>
-      <nav class="section-nav" aria-label="Workspace">
-        <a href="#home" data-view="home"><span aria-hidden="true">⌂</span>Home</a>
-        <a href="#workspace" data-view="workspace"><span aria-hidden="true">▦</span>Workspace</a>
-        <a href="#members" data-view="members"><span aria-hidden="true">◎</span>Members</a>
-        <a href="#events" data-view="events"><span aria-hidden="true">◇</span>Events</a>
-        <a href="#profile" data-view="profile"><span aria-hidden="true">○</span>Profile</a>
-      </nav>
-      <a class="sidebar-admin" href="/admin.html" id="adminLink" hidden>Review applications</a>
-    </aside>
-    <div class="workspace-body">
-      <header class="topbar">
-        <a class="wordmark mobile-brand" href="/portal#home">GFII</a>
-        <span class="topbar-label">Member workspace</span>
-        <button type="button" class="quiet-button" id="open-search"><span aria-hidden="true">⌕</span><span>Find a page</span><kbd>⌘ / Ctrl K</kbd></button>
-      </header>
-      <main id="workspace-main" class="workspace-main" tabindex="-1">
-        <section class="view" id="home" hidden>
-          <header class="workspace-hero">
-            <div class="hero-copy">
-              <p id="workspace-date" class="date-label"></p>
-              <h1 tabindex="-1" id="greeting">Welcome back.</h1>
-              <a class="action primary-action" href="#workspace">Explore workspace</a>
-            </div>
-            <div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
-          </header>
-          <div class="home-grid">
-            <section class="surface focus-panel" aria-labelledby="focus-title">
-              <div class="section-heading">
-                <div><h2 id="focus-title">Today’s focus</h2><p>Saved for this account in this browser.</p></div>
-                <span id="focus-count" class="focus-count" aria-label="Priorities completed" hidden></span>
-              </div>
-              <form id="focus-form" class="focus-form">
-                <label class="visually-hidden" for="focus-input">New priority</label>
-                <input id="focus-input" maxlength="100" placeholder="Add a priority" required>
-                <button class="action" type="submit">Add</button>
-              </form>
-              <ul id="focus-list" class="focus-list"></ul>
-              <p id="focus-status" class="focus-status" role="status"></p>
-            </section>
-            <section class="surface quick-panel" aria-labelledby="quick-title">
-              <h2 id="quick-title">Quick access</h2>
-              <a href="/src/apps/journal/index.html"><span class="tool-icon journal-icon" aria-hidden="true">▤</span><span><strong>Journal</strong><small>Continue writing</small></span></a>
-              <a href="/src/apps/finance-os/index.html"><span class="tool-icon finance-icon" aria-hidden="true">±</span><span><strong>Finance OS</strong><small>Budget and calculators</small></span></a>
-              <a href="/src/apps/forum/index.html"><span class="tool-icon forum-icon" aria-hidden="true">◉</span><span><strong>Community Forum</strong><small>Read or start a discussion</small></span></a>
-            </section>
-          </div>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/"><img src="/brand/gfii-circle.png" alt="" width="38" height="38"> GFII</a>
+    <div class="header-actions"><a id="applications-link" href="/admin" hidden>Applications</a><button id="sign-out" class="quiet" hidden>Sign out</button></div>
+  </header>
+  <main>
+    <p id="access-status" role="status">Checking member access…</p>
+    <div id="circle" hidden>
+      <h1>The Circle</h1>
+      <div class="workspace-grid">
+        <section class="panel ask">
+          <h2>Where could you use a hand?</h2>
+          <p>Your request and replies are visible to you and the Circle hosts.</p>
+          <form id="request-form">
+            <label for="project">What are you working on?</label>
+            <input id="project" name="project" maxlength="160" required placeholder="I’m trying to get my first cleaning client">
+            <label for="question">What are you stuck on?</label>
+            <textarea id="question" name="question" maxlength="2000" rows="4" required placeholder="How should I describe my first offer?"></textarea>
+            <button class="button">Send to the Circle host</button>
+            <p id="request-status" role="status"></p>
+          </form>
         </section>
-
-        <section class="view" id="workspace" hidden>
-          <header class="view-header"><h1 tabindex="-1">Workspace</h1><p>Open a tool to write, plan, or join the conversation.</p></header>
-          <div class="tool-grid">
-            <a class="surface tool-card" href="/src/apps/journal/index.html"><span class="tool-icon journal-icon" aria-hidden="true">▤</span><h2>Journal</h2><p>Capture ideas and reflect. Your entry stays in this browser.</p><span class="tool-action">Open journal</span></a>
-            <a class="surface tool-card" href="/src/apps/finance-os/index.html"><span class="tool-icon finance-icon" aria-hidden="true">±</span><h2>Finance OS</h2><p>Track expenses for this session and estimate interest or loan payments.</p><span class="tool-action">Open Finance OS</span></a>
-            <a class="surface tool-card" href="/src/apps/forum/index.html"><span class="tool-icon forum-icon" aria-hidden="true">◉</span><h2>Community Forum</h2><p>Share what you’re building and join member discussions.</p><span class="tool-action">Open forum</span></a>
-          </div>
+        <section class="panel session">
+          <h2>Next Circle</h2>
+          <p id="session-status" role="status">Loading session…</p>
+          <a id="join" class="button" target="_blank" rel="noopener noreferrer" hidden>Open meeting link</a>
+          <form id="session-form" hidden>
+            <label for="starts-at">Start time in your local time zone</label>
+            <input id="starts-at" name="starts-at" type="datetime-local" required>
+            <label for="meeting-url">Meeting link</label>
+            <input id="meeting-url" name="meeting-url" type="url" maxlength="1500" required placeholder="https://…">
+            <button class="button">Save next session</button>
+            <p id="session-save-status" role="status"></p>
+          </form>
         </section>
-
-        <section class="view" id="members" hidden>
-          <header class="view-header"><h1 tabindex="-1">Members</h1><p>Find people by name or focus area.</p></header>
-          <div class="surface content-panel">
-            <label for="memberSearch">Search the directory</label>
-            <input type="search" id="memberSearch" placeholder="Name or focus area">
-            <div id="memberList" class="member-list" aria-live="polite">Loading members…</div>
-          </div>
+        <section class="panel requests">
+          <h2 id="request-heading">Your requests and follow-ups</h2>
+          <div id="request-list">Loading requests…</div>
         </section>
-
-        <section class="view" id="events" hidden>
-          <header class="view-header"><h1 tabindex="-1">Events</h1></header>
-          <div class="surface content-panel empty-panel"><h2>No upcoming events</h2><p>In the meantime, see what members are discussing.</p><a class="action" href="/src/apps/forum/index.html">Open forum</a></div>
-        </section>
-
-        <section class="view" id="profile" hidden>
-          <header class="view-header"><h1 tabindex="-1">Profile</h1><p>Manage your member profile and account.</p></header>
-          <div class="surface content-panel">
-            <dl class="account-details"><div><dt>Email</dt><dd id="userEmail"></dd></div><div><dt>Account role</dt><dd id="userRole"></dd></div></dl>
-            <div class="account-actions">
-              <a class="action" href="/onboarding.html">Edit profile</a>
-              <a class="action" href="/login?mode=recovery">Reset password</a>
-              <a class="action" href="/admin.html" id="mobile-admin" hidden>Review applications</a>
-              <button type="button" class="quiet-button" id="logoutBtn">Sign out</button>
-            </div>
-            <p id="account-status" role="status"></p>
-          </div>
-        </section>
-      </main>
+      </div>
     </div>
-    <dialog id="page-search" class="page-search" aria-labelledby="page-search-title">
-      <div class="search-heading"><h2 id="page-search-title">Find a page</h2><form method="dialog"><button class="quiet-button" type="submit">Close</button></form></div>
-      <label class="visually-hidden" for="page-query">Search pages and tools</label>
-      <input id="page-query" type="search" placeholder="Search pages and tools" autofocus>
-      <ul id="page-results" class="page-results"></ul>
-      <p id="page-search-empty" role="status" hidden>No pages match your search.</p>
-    </dialog>
-  </div>
-  <script type="module" src="/src/portal.js"></script>
+  </main>
+  <script type="module" src="/src/circle.js"></script>
 </body>
 </html>
