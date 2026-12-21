@@ -3,35 +3,11 @@
   align-items: center;
   gap: .6rem;
 }
-.gfii-brand-lockup img, .gfii-brand-hero-art img {
+.gfii-brand-lockup img {
   display: block;
   aspect-ratio: 1;
   border-radius: 50%;
-}
-.gfii-brand-lockup img {
   flex: none;
   width: 36px;
   height: 36px;
-}
-.membership-home .gfii-brand-banner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.4rem, 5vw, 4.2rem);
-}
-.gfii-brand-hero-art {
-  display: grid;
-  place-items: center;
-  padding: clamp(1rem, 3vw, 2.5rem);
-  border: 1px solid #4c4030;
-  border-radius: 1.1rem;
-  background: radial-gradient(ellipse at center, #282318, #151412 76%);
-}
-.gfii-brand-hero-art img {
-  width: min(100%, 340px);
-  height: auto;
-}
-@media (max-width: 700px) {
-  .membership-home .gfii-brand-banner { grid-template-columns: minmax(0, 1fr); }
-  .gfii-brand-hero-art img { width: min(70%, 184px); }
 }
