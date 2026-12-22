@@ -12,7 +12,10 @@ export async function api(resource, body) {
   }
   const result = await response.json().catch(() => null);
   if (!response.ok) {
-    return { error: result?.error || 'The service is temporarily unavailable.', status: response.status };
+    const message = result?.error || 'The service is temporarily unavailable.';
+    const requestId = response.headers.get('X-GFII-Request-ID');
+    const reference = response.status >= 500 && requestId ? ' Reference: ' + requestId + '.' : '';
+    return { error: message + reference, status: response.status };
   }
   return { data: result };
 }

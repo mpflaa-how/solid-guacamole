@@ -9,6 +9,11 @@ const files = [
   'src/index.html', 'src/apps', 'brand', 'circle.css',
 ];
 await Promise.all(files.map(path => cp(path, 'dist/' + path, { recursive: true })));
+await Promise.all([
+  cp('brand/favicon.ico', 'dist/favicon.ico'),
+  cp('brand/apple-touch-icon.png', 'dist/apple-touch-icon.png'),
+  cp('brand/apple-touch-icon.png', 'dist/apple-touch-icon-precomposed.png'),
+]);
 await build({
   entryPoints: [
     'src/identity-callback.js', 'src/admin.js', 'src/not-approved.js', 'src/apply.js', 'src/login.js', 'src/circle.js', 'src/onboarding.js', 'src/app-loader.js',

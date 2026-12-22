@@ -6,7 +6,7 @@ export const config = { path: '/api/:resource' };
 function json(data, status = 200) {
   return Response.json(data, {
     status,
-    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow' },
   });
 }
 
@@ -49,12 +49,40 @@ async function readBody(request) {
   return JSON.parse(text + decoder.decode());
 }
 
-export default async function handler(request) {
+const resources = new Set([
+  'apply', 'applications', 'me', 'circle-requests', 'circle-next-step',
+  'circle-replies', 'circle-session', 'profile', 'members', 'categories', 'threads', 'posts',
+]);
+
+export default async function handler(request, context) {
+  const started = performance.now();
   const url = new URL(request.url);
-  const resource = url.pathname.split('/').at(-1);
+  const path = url.pathname.split('/').at(-1);
+  const resource = resources.has(path) ? path : 'unknown';
+  const method = ['GET', 'POST'].includes(request.method) ? request.method : 'other';
+  const telemetry = { event: 'gfii.api', resource, method };
+  const requestId = context?.requestId;
+  if (typeof requestId === 'string' && /^[a-z0-9-]{1,80}$/i.test(requestId)) {
+    telemetry.requestId = requestId;
+  }
+
+  const response = await respond(request, url, resource, telemetry);
+  telemetry.status = response.status;
+  telemetry.durationMs = Math.round(performance.now() - started);
+  if (telemetry.requestId) response.headers.set('X-GFII-Request-ID', telemetry.requestId);
+
+  if (response.status >= 500) console.error(JSON.stringify(telemetry));
+  else if (response.status === 403 || method === 'POST') console.info(JSON.stringify(telemetry));
+  return response;
+}
+
+async function respond(request, url, resource, telemetry) {
   const write = request.method === 'POST';
   if (!write && request.method !== 'GET') return failure(405, 'Method unavailable.');
-  if (write && request.headers.get('origin') !== url.origin) return failure(403, 'Request origin denied.');
+  if (write && request.headers.get('origin') !== url.origin) {
+    telemetry.reason = 'origin_denied';
+    return failure(403, 'Request origin denied.');
+  }
 
   let input;
   if (write) {
@@ -226,7 +254,10 @@ export default async function handler(request) {
 
     return failure(404, 'Resource unavailable.');
   } catch (error) {
-    console.error('GFII request failed', resource, error?.code || error?.name);
+    telemetry.reason = 'internal_error';
+    if (typeof error?.code === 'string' && /^[0-9A-Z]{5}$/.test(error.code)) {
+      telemetry.databaseCode = error.code;
+    }
     return failure(503, 'This service is temporarily unavailable. Please try again.');
   }
 }
